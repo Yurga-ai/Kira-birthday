@@ -3,15 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>С Днём Рождения, Кира! ✨</title>
+    <title>С Днём Рождения, Кира! 🩸</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <style>
         :root {
-            --bg-gradient: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #f6d365 100%);
+            --bg-gradient: linear-gradient(135deg, #1a0508 0%, #0b0b0e 55%, #1f060a 100%);
             --main-bg-image: url("media/bg_main.jpg");
             --glass: rgba(255, 255, 255, 0.85);
-            --primary: #ff4b7d;
+            --primary: #d62839;
             --text: #2d3436;
         }
 
@@ -36,8 +36,11 @@
         }
 
         body.main-theme {
-            background: var(--main-bg-image) center / cover no-repeat fixed, var(--bg-gradient);
+            background:
+                linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.72) 100%),
+                var(--main-bg-image) center / cover no-repeat fixed;
             animation: none;
+            color: #ffffff;
         }
 
         @keyframes gradientBG {
@@ -222,37 +225,54 @@
             transform: scale(1.04);
         }
 
-        /* ГЛАВНОЕ МЕНЮ И МЕТАЛЛИЧЕСКИЕ КНОПКИ */
+        /* ГЛАВНОЕ МЕНЮ БЕЗ РАМКИ И ЗАГОЛОВКОВ */
+        .menu-overlay {
+            width: 100%;
+            max-width: 720px;
+            padding: 20px;
+            text-align: center;
+        }
+
         .menu-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 18px;
-            margin-top: 25px;
+            grid-template-columns: repeat(2, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        @media (max-width: 540px) {
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
         .category-btn {
             position: relative;
             overflow: hidden;
-            padding: 25px 20px;
-            border: 1px solid rgba(255, 255, 255, 0.75);
-            border-radius: 20px;
-            font-size: 1.15rem;
+            padding: 24px 20px;
+            border-radius: 18px;
+            font-size: 1.08rem;
             font-weight: 800;
+            letter-spacing: 0.03em;
+            color: #fff5f6;
+            background: rgba(14, 10, 12, 0.46);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             cursor: pointer;
-            transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, border-color 0.25s ease;
         }
 
         .category-btn::before {
             content: "";
             position: absolute;
             top: -40%;
-            left: -60%;
+            left: -65%;
             width: 45%;
             height: 180%;
             background: linear-gradient(
                 90deg,
                 rgba(255, 255, 255, 0) 0%,
-                rgba(255, 255, 255, 0.55) 50%,
+                rgba(220, 38, 56, 0.28) 50%,
                 rgba(255, 255, 255, 0) 100%
             );
             transform: rotate(22deg);
@@ -261,8 +281,8 @@
         }
 
         .category-btn:hover {
-            transform: translateY(-5px);
-            filter: brightness(1.04);
+            transform: translateY(-4px);
+            background: rgba(28, 8, 12, 0.62);
         }
 
         .category-btn:hover::before {
@@ -273,48 +293,68 @@
             transform: translateY(-1px) scale(0.98);
         }
 
-        /* Хром / розовое золото */
+        /* Кроваво-алый / тёмное стекло */
         .btn-1 {
-            background: linear-gradient(145deg, #fff5f8 0%, #f3a6bd 28%, #d96b8e 52%, #ffe3ec 76%, #b84a6e 100%);
-            color: #3b0d1e;
-            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(214, 40, 57, 0.55);
             box-shadow:
-                inset 0 2px 2px rgba(255, 255, 255, 0.9),
-                inset 0 -3px 6px rgba(90, 15, 38, 0.35),
-                0 10px 22px rgba(90, 15, 38, 0.22);
+                inset 0 1px 1px rgba(255, 255, 255, 0.16),
+                0 10px 26px rgba(0, 0, 0, 0.45),
+                0 0 18px rgba(177, 18, 38, 0.22);
+        }
+        .btn-1:hover {
+            border-color: rgba(239, 68, 68, 0.85);
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.22),
+                0 14px 30px rgba(0, 0, 0, 0.55),
+                0 0 24px rgba(214, 40, 57, 0.38);
         }
 
-        /* Тёплая бронза / золото */
+        /* Тёмная сталь / багровый блик */
         .btn-2 {
-            background: linear-gradient(145deg, #fff9e6 0%, #e8c068 28%, #b8862d 52%, #fff0bd 76%, #8f6218 100%);
-            color: #382405;
-            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(185, 28, 28, 0.5);
             box-shadow:
-                inset 0 2px 2px rgba(255, 255, 255, 0.9),
-                inset 0 -3px 6px rgba(65, 40, 5, 0.35),
-                0 10px 22px rgba(65, 40, 5, 0.22);
+                inset 0 1px 1px rgba(255, 255, 255, 0.14),
+                0 10px 26px rgba(0, 0, 0, 0.45),
+                0 0 18px rgba(153, 27, 27, 0.2);
+        }
+        .btn-2:hover {
+            border-color: rgba(220, 38, 38, 0.8);
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.2),
+                0 14px 30px rgba(0, 0, 0, 0.55),
+                0 0 24px rgba(185, 28, 28, 0.35);
         }
 
-        /* Титан / холодный металл */
+        /* Холодный лабораторный стекло-металл */
         .btn-3 {
-            background: linear-gradient(145deg, #f8fafc 0%, #cbd5e1 28%, #64748b 52%, #e2e8f0 76%, #475569 100%);
-            color: #0f172a;
-            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+            border: 1px solid rgba(148, 163, 184, 0.42);
             box-shadow:
-                inset 0 2px 2px rgba(255, 255, 255, 0.95),
-                inset 0 -3px 6px rgba(15, 23, 42, 0.35),
-                0 10px 22px rgba(15, 23, 42, 0.24);
+                inset 0 1px 1px rgba(255, 255, 255, 0.16),
+                0 10px 26px rgba(0, 0, 0, 0.45),
+                0 0 18px rgba(148, 163, 184, 0.15);
+        }
+        .btn-3:hover {
+            border-color: rgba(226, 232, 240, 0.72);
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.22),
+                0 14px 30px rgba(0, 0, 0, 0.55),
+                0 0 22px rgba(203, 213, 225, 0.25);
         }
 
-        /* Изумрудный металлик */
+        /* Тёмный янтарь / артефакт */
         .btn-4 {
-            background: linear-gradient(145deg, #ecfdf5 0%, #6ee7b7 28%, #0d9488 52%, #ccfbf1 76%, #115e59 100%);
-            color: #042f2e;
-            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(190, 24, 93, 0.5);
             box-shadow:
-                inset 0 2px 2px rgba(255, 255, 255, 0.9),
-                inset 0 -3px 6px rgba(4, 47, 46, 0.35),
-                0 10px 22px rgba(4, 47, 46, 0.22);
+                inset 0 1px 1px rgba(255, 255, 255, 0.15),
+                0 10px 26px rgba(0, 0, 0, 0.45),
+                0 0 18px rgba(159, 18, 57, 0.22);
+        }
+        .btn-4:hover {
+            border-color: rgba(244, 63, 94, 0.8);
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.2),
+                0 14px 30px rgba(0, 0, 0, 0.55),
+                0 0 24px rgba(225, 29, 72, 0.35);
         }
 
         /* АЛЬБОМ */
@@ -409,15 +449,12 @@
     </div>
 
     <!-- ЭКРАН 2: ВЫБОР КАТЕГОРИИ -->
-    <div id="menu-screen" class="container hidden">
-        <h1>С Днём Рождения, Кира! 🎉</h1>
-        <p class="subtitle">Выбирай настроение и смотри, какая ты невероятная:</p>
-        
+    <div id="menu-screen" class="menu-overlay hidden">
         <div class="menu-grid">
-            <button class="category-btn btn-1" onclick="openAlbum('krasotka')">✨ Я - красотка</button>
-            <button class="category-btn btn-2" onclick="openAlbum('smeshnyulya')">🤪 Я - смешнюля</button>
-            <button class="category-btn btn-3" onclick="openAlbum('krutaya')">😎 Я - крутая</button>
-            <button class="category-btn btn-4" onclick="openAlbum('surprise')">🎁 Я - сюрприз</button>
+            <button class="category-btn btn-1" onclick="openAlbum('krasotka')">🩸 Убийственная красота</button>
+            <button class="category-btn btn-2" onclick="openAlbum('smeshnyulya')">🔪 Тёмный пассажир</button>
+            <button class="category-btn btn-3" onclick="openAlbum('krutaya')">⚡ Код Гарри</button>
+            <button class="category-btn btn-4" onclick="openAlbum('surprise')">📦 Улика в конверте</button>
         </div>
     </div>
 
@@ -447,27 +484,27 @@
         // ==========================================
         const albumsData = {
             krasotka: {
-                title: "Я - красотка ✨",
+                title: "🩸 Убийственная красота",
                 items: [
                     { type: "image", src: "media/krasotka_1.jpg", text: "Здесь ты просто сияешь! Невозможно оторвать взгляд ❤️" },
                     { type: "image", src: "media/krasotka_2.jpg", text: "Самая красивая улыбка на свете ✨" }
                 ]
             },
             smeshnyulya: {
-                title: "Я - смешнюля 🤪",
+                title: "🔪 Тёмный пассажир",
                 items: [
                     { type: "image", src: "media/smeshnyulya_1.jpg", text: "Обожаю твое чувство юмора и эти моменты 😂" }
                 ]
             },
             krutaya: {
-                title: "Я - крутая 😎",
+                title: "⚡ Код Гарри",
                 items: [
                     { type: "image", src: "media/krutaya_1.jpg", text: "Покоряешь этот мир на раз-два 🔥" },
                     { type: "image", src: "media/krutaya_2.jpg", text: "Стиль, харизма и абсолютная уверенность!" }
                 ]
             },
             surprise: {
-                title: "Я - сюрприз 🎁",
+                title: "📦 Улика в конверте",
                 items: [
                     { type: "image", src: "media/surprise_1.jpg", text: "Твой главный подарок ждёт тебя... (напиши свой текст или подсказку!)" },
                     { type: "image", src: "media/surprise_2.jpg", text: "С днём рождения! Пусть сбывается всё загаданное 💖" }
