@@ -9,6 +9,7 @@
     <style>
         :root {
             --bg-gradient: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #f6d365 100%);
+            --main-bg-image: url("media/bg_main.jpg");
             --glass: rgba(255, 255, 255, 0.85);
             --primary: #ff4b7d;
             --text: #2d3436;
@@ -31,6 +32,12 @@
             justify-content: center;
             align-items: center;
             padding: 20px;
+            transition: background 0.6s ease;
+        }
+
+        body.main-theme {
+            background: var(--main-bg-image) center / cover no-repeat fixed, var(--bg-gradient);
+            animation: none;
         }
 
         @keyframes gradientBG {
@@ -111,7 +118,111 @@
             color: white;
         }
 
-        /* ГЛАВНОЕ МЕНЮ */
+        /* ЧЁРНЫЙ ЭКРАН С КАРТИНКОЙ И КНОПКОЙ ПЛЕЙ */
+        .blackout-screen {
+            position: fixed;
+            inset: 0;
+            background: #000000;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 28px;
+            padding: 24px;
+            opacity: 0;
+            animation: dramaticFadeIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes dramaticFadeIn {
+            from {
+                opacity: 0;
+                transform: scale(1.04);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .intro-banner {
+            width: 100%;
+            max-width: 520px;
+            max-height: 55vh;
+            object-fit: contain;
+            border-radius: 16px;
+            box-shadow: 0 0 40px rgba(200, 16, 46, 0.35);
+        }
+
+        .play-btn {
+            padding: 16px 44px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: linear-gradient(145deg, #d62839, #8b0000);
+            color: #ffffff;
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(214, 40, 57, 0.45);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .play-btn:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 14px 36px rgba(214, 40, 57, 0.65);
+        }
+
+        .play-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* ЭКРАН ПРИВЕТСТВЕННОГО РОЛИКА */
+        .video-screen {
+            position: fixed;
+            inset: 0;
+            background: #000000;
+            z-index: 101;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .welcome-video {
+            width: 100%;
+            max-width: 900px;
+            max-height: 90vh;
+            border-radius: 16px;
+            background: #000000;
+        }
+
+        .skip-btn {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 102;
+            padding: 10px 20px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(20, 20, 20, 0.75);
+            color: #ffffff;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .skip-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.04);
+        }
+
+        /* ГЛАВНОЕ МЕНЮ И МЕТАЛЛИЧЕСКИЕ КНОПКИ */
         .menu-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -120,26 +231,91 @@
         }
 
         .category-btn {
+            position: relative;
+            overflow: hidden;
             padding: 25px 20px;
-            border: none;
+            border: 1px solid rgba(255, 255, 255, 0.75);
             border-radius: 20px;
             font-size: 1.15rem;
             font-weight: 800;
-            color: white;
             cursor: pointer;
-            transition: transform 0.25s, box-shadow 0.25s;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+        }
+
+        .category-btn::before {
+            content: "";
+            position: absolute;
+            top: -40%;
+            left: -60%;
+            width: 45%;
+            height: 180%;
+            background: linear-gradient(
+                90deg,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.55) 50%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            transform: rotate(22deg);
+            transition: left 0.55s ease;
+            pointer-events: none;
         }
 
         .category-btn:hover {
             transform: translateY(-5px);
-            box-shadow: 0 15px 25px rgba(0,0,0,0.15);
+            filter: brightness(1.04);
         }
 
-        .btn-1 { background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%); }
-        .btn-2 { background: linear-gradient(135deg, #f6d365 0%, #fda085 100%); }
-        .btn-3 { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
-        .btn-4 { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: #1e3c2f; }
+        .category-btn:hover::before {
+            left: 120%;
+        }
+
+        .category-btn:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        /* Хром / розовое золото */
+        .btn-1 {
+            background: linear-gradient(145deg, #fff5f8 0%, #f3a6bd 28%, #d96b8e 52%, #ffe3ec 76%, #b84a6e 100%);
+            color: #3b0d1e;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+            box-shadow:
+                inset 0 2px 2px rgba(255, 255, 255, 0.9),
+                inset 0 -3px 6px rgba(90, 15, 38, 0.35),
+                0 10px 22px rgba(90, 15, 38, 0.22);
+        }
+
+        /* Тёплая бронза / золото */
+        .btn-2 {
+            background: linear-gradient(145deg, #fff9e6 0%, #e8c068 28%, #b8862d 52%, #fff0bd 76%, #8f6218 100%);
+            color: #382405;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+            box-shadow:
+                inset 0 2px 2px rgba(255, 255, 255, 0.9),
+                inset 0 -3px 6px rgba(65, 40, 5, 0.35),
+                0 10px 22px rgba(65, 40, 5, 0.22);
+        }
+
+        /* Титан / холодный металл */
+        .btn-3 {
+            background: linear-gradient(145deg, #f8fafc 0%, #cbd5e1 28%, #64748b 52%, #e2e8f0 76%, #475569 100%);
+            color: #0f172a;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+            box-shadow:
+                inset 0 2px 2px rgba(255, 255, 255, 0.95),
+                inset 0 -3px 6px rgba(15, 23, 42, 0.35),
+                0 10px 22px rgba(15, 23, 42, 0.24);
+        }
+
+        /* Изумрудный металлик */
+        .btn-4 {
+            background: linear-gradient(145deg, #ecfdf5 0%, #6ee7b7 28%, #0d9488 52%, #ccfbf1 76%, #115e59 100%);
+            color: #042f2e;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+            box-shadow:
+                inset 0 2px 2px rgba(255, 255, 255, 0.9),
+                inset 0 -3px 6px rgba(4, 47, 46, 0.35),
+                0 10px 22px rgba(4, 47, 46, 0.22);
+        }
 
         /* АЛЬБОМ */
         .album-header {
@@ -220,6 +396,18 @@
         </div>
     </div>
 
+    <!-- ЭКРАН 1.5: ЧЁРНЫЙ ЭКРАН С КАРТИНКОЙ И КНОПКОЙ ПЛЕЙ -->
+    <div id="blackout-screen" class="blackout-screen hidden">
+        <img id="intro-banner" src="media/intro_kira.jpg" alt="Happy Birthday Kira" class="intro-banner">
+        <button class="play-btn" onclick="startWelcomeVideo()">Плей ▶</button>
+    </div>
+
+    <!-- ЭКРАН 1.7: ПРИВЕТСТВЕННЫЙ РОЛИК И SKIP -->
+    <div id="video-screen" class="video-screen hidden">
+        <button class="skip-btn" onclick="finishWelcomeVideo()">Skip ⏭</button>
+        <video id="welcome-video" class="welcome-video" playsinline controls onended="finishWelcomeVideo()"></video>
+    </div>
+
     <!-- ЭКРАН 2: ВЫБОР КАТЕГОРИИ -->
     <div id="menu-screen" class="container hidden">
         <h1>С Днём Рождения, Кира! 🎉</h1>
@@ -245,7 +433,14 @@
 
     <script>
         const CORRECT_PIN = "0612";
+        const INTRO_IMAGE_SRC = "media/intro_kira.jpg";
+        const WELCOME_VIDEO_SRC = "media/welcome_video.mp4";
+        const MAIN_BG_IMAGE = "media/bg_main.jpg";
+
         let currentPin = "";
+
+        document.documentElement.style.setProperty("--main-bg-image", `url("${MAIN_BG_IMAGE}")`);
+        document.getElementById("intro-banner").src = INTRO_IMAGE_SRC;
 
         // ==========================================
         // ЗДЕСЬ ДОБАВЛЯЙ СВОИ ФОТО, ВИДЕО И ПОДПИСИ
@@ -305,9 +500,12 @@
 
         function checkPin() {
             if (currentPin === CORRECT_PIN) {
-                confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
                 document.getElementById('pin-screen').classList.add('hidden');
-                document.getElementById('menu-screen').classList.remove('hidden');
+                const blackout = document.getElementById('blackout-screen');
+                blackout.classList.remove('hidden');
+                blackout.style.animation = 'none';
+                void blackout.offsetWidth;
+                blackout.style.animation = 'dramaticFadeIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards';
             } else {
                 const dotsContainer = document.getElementById('dots');
                 dotsContainer.classList.add('shake');
@@ -317,6 +515,23 @@
                     updateDots();
                 }, 400);
             }
+        }
+
+        function startWelcomeVideo() {
+            document.getElementById('blackout-screen').classList.add('hidden');
+            document.getElementById('video-screen').classList.remove('hidden');
+            const videoEl = document.getElementById('welcome-video');
+            videoEl.src = WELCOME_VIDEO_SRC;
+            videoEl.play().catch(() => {});
+        }
+
+        function finishWelcomeVideo() {
+            const videoEl = document.getElementById('welcome-video');
+            videoEl.pause();
+            document.getElementById('video-screen').classList.add('hidden');
+            document.body.classList.add('main-theme');
+            document.getElementById('menu-screen').classList.remove('hidden');
+            confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
         }
 
         function openAlbum(category) {
@@ -348,7 +563,6 @@
         }
 
         function goBack() {
-            // Останавливаем все видео при выходе из альбома
             document.querySelectorAll('video').forEach(v => v.pause());
             document.getElementById('album-screen').classList.add('hidden');
             document.getElementById('menu-screen').classList.remove('hidden');
