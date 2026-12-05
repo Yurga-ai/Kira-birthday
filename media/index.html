@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>С Днём Рождения, Кира! ✨</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #f6d365 100%);
+            --main-bg-image: url("media/bg_main.jpg");
+            --glass: rgba(255, 255, 255, 0.85);
+            --primary: #ff4b7d;
+            --text: #2d3436;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg-gradient);
+            background-size: 200% 200%;
+            animation: gradientBG 10s ease infinite;
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: background 0.6s ease;
+        }
+
+        body.main-theme {
+            background: var(--main-bg-image) center / cover no-repeat fixed, var(--bg-gradient);
+            animation: none;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border-radius: 28px;
+            padding: 35px 25px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12);
+            text-align: center;
+            transition: all 0.4s ease;
+        }
+
+        .hidden { display: none !important; }
+
+        /* ЭКРАН ПИН-КОДА */
+        h1 { font-size: 1.8rem; margin-bottom: 10px; color: var(--primary); }
+        p.subtitle { color: #636e72; margin-bottom: 25px; font-size: 0.95rem; }
+
+        .pin-dots {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .dot {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid var(--primary);
+            transition: all 0.2s;
+        }
+
+        .dot.filled {
+            background: var(--primary);
+            transform: scale(1.2);
+        }
+
+        .shake { animation: shake 0.4s; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .numpad {
+            display: grid;
+            grid-template-columns: repeat(3, 75px);
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .num-btn {
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            border: none;
+            background: white;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.06);
+            cursor: pointer;
+            transition: transform 0.15s, background 0.2s;
+        }
+
+        .num-btn:active {
+            transform: scale(0.92);
+            background: var(--primary);
+            color: white;
+        }
+
+        /* ЧЁРНЫЙ ЭКРАН С КАРТИНКОЙ И КНОПКОЙ ПЛЕЙ */
+        .blackout-screen {
+            position: fixed;
+            inset: 0;
+            background: #000000;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 28px;
+            padding: 24px;
+            opacity: 0;
+            animation: dramaticFadeIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes dramaticFadeIn {
+            from {
+                opacity: 0;
+                transform: scale(1.04);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .intro-banner {
+            width: 100%;
+            max-width: 520px;
+            max-height: 55vh;
+            object-fit: contain;
+            border-radius: 16px;
+            box-shadow: 0 0 40px rgba(200, 16, 46, 0.35);
+        }
+
+        .play-btn {
+            padding: 16px 44px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: linear-gradient(145deg, #d62839, #8b0000);
+            color: #ffffff;
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(214, 40, 57, 0.45);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .play-btn:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 14px 36px rgba(214, 40, 57, 0.65);
+        }
+
+        .play-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* ЭКРАН ПРИВЕТСТВЕННОГО РОЛИКА */
+        .video-screen {
+            position: fixed;
+            inset: 0;
+            background: #000000;
+            z-index: 101;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .welcome-video {
+            width: 100%;
+            max-width: 900px;
+            max-height: 90vh;
+            border-radius: 16px;
+            background: #000000;
+        }
+
+        .skip-btn {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 102;
+            padding: 10px 20px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(20, 20, 20, 0.75);
+            color: #ffffff;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .skip-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.04);
+        }
+
+        /* ГЛАВНОЕ МЕНЮ И МЕТАЛЛИЧЕСКИЕ КНОПКИ */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin-top: 25px;
+        }
+
+        .category-btn {
+            position: relative;
+            overflow: hidden;
+            padding: 25px 20px;
+            border: 1px solid rgba(255, 255, 255, 0.75);
+            border-radius: 20px;
+            font-size: 1.15rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+        }
+
+        .category-btn::before {
+            content: "";
+            position: absolute;
+            top: -40%;
+            left: -60%;
+            width: 45%;
+            height: 180%;
+            background: linear-gradient(
+                90deg,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.55) 50%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            transform: rotate(22deg);
+            transition: left 0.55s ease;
+            pointer-events: none;
+        }
+
+        .category-btn:hover {
+            transform: translateY(-5px);
+            filter: brightness(1.04);
+        }
+
+        .category-btn:hover::before {
+            left: 120%;
+        }
+
+        .category-btn:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        /* Хром / розовое золото */
+        .btn-1 {
+            background: linear-gradient(145deg, #fff5f8 0%, #f3a6bd 28%, #d96b8e 52%, #ffe3ec 76%, #b84a6e 100%);
+            color: #3b0d1e;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+            box-shadow:
+                inset 0 2px 2px rgba(255, 255, 255, 0.9),
+                inset 0 -3px 6px rgba(90, 15, 38, 0.35),
+                0 10px 22px rgba(90, 15, 38, 0.22);
+        }
+
+        /* Тёплая бронза / золото */
+        .btn-2 {
+            background: linear-gradient(145deg, #fff9e6 0%, #e8c068 28%, #b8862d 52%, #fff0bd 76%, #8f6218 100%);
+            color: #382405;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+            box-shadow:
+                inset 0 2px 2px rgba(255, 255, 255, 0.9),
+                inset 0 -3px 6px rgba(65, 40, 5, 0.35),
+                0 10px 22px rgba(65, 40, 5, 0.22);
+        }
+
+        /* Титан / холодный металл */
+        .btn-3 {
+            background: linear-gradient(145deg, #f8fafc 0%, #cbd5e1 28%, #64748b 52%, #e2e8f0 76%, #475569 100%);
+            color: #0f172a;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+            box-shadow:
+                inset 0 2px 2px rgba(255, 255, 255, 0.95),
+                inset 0 -3px 6px rgba(15, 23, 42, 0.35),
+                0 10px 22px rgba(15, 23, 42, 0.24);
+        }
+
+        /* Изумрудный металлик */
+        .btn-4 {
+            background: linear-gradient(145deg, #ecfdf5 0%, #6ee7b7 28%, #0d9488 52%, #ccfbf1 76%, #115e59 100%);
+            color: #042f2e;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+            box-shadow:
+                inset 0 2px 2px rgba(255, 255, 255, 0.9),
+                inset 0 -3px 6px rgba(4, 47, 46, 0.35),
+                0 10px 22px rgba(4, 47, 46, 0.22);
+        }
+
+        /* АЛЬБОМ */
+        .album-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .back-btn {
+            background: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.07);
+            transition: transform 0.3s;
+        }
+
+        .card:hover { transform: translateY(-4px); }
+
+        .card img, .card video {
+            width: 100%;
+            height: 260px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .caption {
+            padding: 15px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            color: #444;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ЭКРАН 1: ПИН-КОД -->
+    <div id="pin-screen" class="container">
+        <h1>Секретный доступ 🔒</h1>
+        <p class="subtitle">Введи особенную дату, чтобы открыть подарок</p>
+        
+        <div class="pin-dots" id="dots">
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+        </div>
+
+        <div class="numpad">
+            <button class="num-btn" onclick="pressNum('1')">1</button>
+            <button class="num-btn" onclick="pressNum('2')">2</button>
+            <button class="num-btn" onclick="pressNum('3')">3</button>
+            <button class="num-btn" onclick="pressNum('4')">4</button>
+            <button class="num-btn" onclick="pressNum('5')">5</button>
+            <button class="num-btn" onclick="pressNum('6')">6</button>
+            <button class="num-btn" onclick="pressNum('7')">7</button>
+            <button class="num-btn" onclick="pressNum('8')">8</button>
+            <button class="num-btn" onclick="pressNum('9')">9</button>
+            <div></div>
+            <button class="num-btn" onclick="pressNum('0')">0</button>
+            <button class="num-btn" onclick="clearPin()">⌫</button>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 1.5: ЧЁРНЫЙ ЭКРАН С КАРТИНКОЙ И КНОПКОЙ ПЛЕЙ -->
+    <div id="blackout-screen" class="blackout-screen hidden">
+        <img id="intro-banner" src="media/intro_kira.jpg" alt="Happy Birthday Kira" class="intro-banner">
+        <button class="play-btn" onclick="startWelcomeVideo()">Плей ▶</button>
+    </div>
+
+    <!-- ЭКРАН 1.7: ПРИВЕТСТВЕННЫЙ РОЛИК И SKIP -->
+    <div id="video-screen" class="video-screen hidden">
+        <button class="skip-btn" onclick="finishWelcomeVideo()">Skip ⏭</button>
+        <video id="welcome-video" class="welcome-video" playsinline controls onended="finishWelcomeVideo()"></video>
+    </div>
+
+    <!-- ЭКРАН 2: ВЫБОР КАТЕГОРИИ -->
+    <div id="menu-screen" class="container hidden">
+        <h1>С Днём Рождения, Кира! 🎉</h1>
+        <p class="subtitle">Выбирай настроение и смотри, какая ты невероятная:</p>
+        
+        <div class="menu-grid">
+            <button class="category-btn btn-1" onclick="openAlbum('krasotka')">✨ Я - красотка</button>
+            <button class="category-btn btn-2" onclick="openAlbum('smeshnyulya')">🤪 Я - смешнюля</button>
+            <button class="category-btn btn-3" onclick="openAlbum('krutaya')">😎 Я - крутая</button>
+            <button class="category-btn btn-4" onclick="openAlbum('surprise')">🎁 Я - сюрприз</button>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 3: АЛЬБОМ -->
+    <div id="album-screen" class="container hidden">
+        <div class="album-header">
+            <button class="back-btn" onclick="goBack()">← Назад</button>
+            <h2 id="album-title" style="color: var(--primary);">Альбом</h2>
+            <div style="width: 70px;"></div>
+        </div>
+        <div class="gallery" id="gallery-grid"></div>
+    </div>
+
+    <script>
+        const CORRECT_PIN = "0612";
+        const INTRO_IMAGE_SRC = "media/intro_kira.jpg";
+        const WELCOME_VIDEO_SRC = "media/welcome_video.mp4";
+        const MAIN_BG_IMAGE = "media/bg_main.jpg";
+
+        let currentPin = "";
+
+        document.documentElement.style.setProperty("--main-bg-image", `url("${MAIN_BG_IMAGE}")`);
+        document.getElementById("intro-banner").src = INTRO_IMAGE_SRC;
+
+        // ==========================================
+        // ЗДЕСЬ ДОБАВЛЯЙ СВОИ ФОТО, ВИДЕО И ПОДПИСИ
+        // ==========================================
+        const albumsData = {
+            krasotka: {
+                title: "Я - красотка ✨",
+                items: [
+                    { type: "image", src: "media/krasotka_1.jpg", text: "Здесь ты просто сияешь! Невозможно оторвать взгляд ❤️" },
+                    { type: "image", src: "media/krasotka_2.jpg", text: "Самая красивая улыбка на свете ✨" }
+                ]
+            },
+            smeshnyulya: {
+                title: "Я - смешнюля 🤪",
+                items: [
+                    { type: "image", src: "media/smeshnyulya_1.jpg", text: "Обожаю твое чувство юмора и эти моменты 😂" },
+                    { type: "image", src: "media/smeshnyulya_2.jpg", text: "С тобой никогда не бывает скучно!" }
+                ]
+            },
+            krutaya: {
+                title: "Я - крутая 😎",
+                items: [
+                    { type: "image", src: "media/krutaya_1.jpg", text: "Покоряешь этот мир на раз-два 🔥" },
+                    { type: "image", src: "media/krutaya_2.jpg", text: "Стиль, харизма и абсолютная уверенность!" }
+                ]
+            },
+            surprise: {
+                title: "Я - сюрприз 🎁",
+                items: [
+                    { type: "image", src: "media/surprise_1.jpg", text: "Твой главный подарок ждёт тебя... (напиши свой текст или подсказку!)" },
+                    { type: "image", src: "media/surprise_2.jpg", text: "С днём рождения! Пусть сбывается всё загаданное 💖" }
+                ]
+            }
+        };
+
+        function pressNum(num) {
+            if (currentPin.length < 4) {
+                currentPin += num;
+                updateDots();
+                if (currentPin.length === 4) {
+                    setTimeout(checkPin, 200);
+                }
+            }
+        }
+
+        function clearPin() {
+            currentPin = currentPin.slice(0, -1);
+            updateDots();
+        }
+
+        function updateDots() {
+            const dots = document.querySelectorAll('.dot');
+            dots.forEach((dot, idx) => {
+                dot.classList.toggle('filled', idx < currentPin.length);
+            });
+        }
+
+        function checkPin() {
+            if (currentPin === CORRECT_PIN) {
+                document.getElementById('pin-screen').classList.add('hidden');
+                const blackout = document.getElementById('blackout-screen');
+                blackout.classList.remove('hidden');
+                blackout.style.animation = 'none';
+                void blackout.offsetWidth;
+                blackout.style.animation = 'dramaticFadeIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards';
+            } else {
+                const dotsContainer = document.getElementById('dots');
+                dotsContainer.classList.add('shake');
+                setTimeout(() => {
+                    dotsContainer.classList.remove('shake');
+                    currentPin = "";
+                    updateDots();
+                }, 400);
+            }
+        }
+
+        function startWelcomeVideo() {
+            document.getElementById('blackout-screen').classList.add('hidden');
+            document.getElementById('video-screen').classList.remove('hidden');
+            const videoEl = document.getElementById('welcome-video');
+            videoEl.src = WELCOME_VIDEO_SRC;
+            videoEl.play().catch(() => {});
+        }
+
+        function finishWelcomeVideo() {
+            const videoEl = document.getElementById('welcome-video');
+            videoEl.pause();
+            document.getElementById('video-screen').classList.add('hidden');
+            document.body.classList.add('main-theme');
+            document.getElementById('menu-screen').classList.remove('hidden');
+            confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+        }
+
+        function openAlbum(category) {
+            const data = albumsData[category];
+            document.getElementById('album-title').innerText = data.title;
+            const grid = document.getElementById('gallery-grid');
+            grid.innerHTML = "";
+
+            data.items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                
+                let mediaHtml = '';
+                if (item.type === 'image') {
+                    mediaHtml = `<img src="${item.src}" alt="Фото">`;
+                } else if (item.type === 'video') {
+                    mediaHtml = `<video src="${item.src}" controls playsinline></video>`;
+                }
+
+                card.innerHTML = `
+                    ${mediaHtml}
+                    <div class="caption">${item.text}</div>
+                `;
+                grid.appendChild(card);
+            });
+
+            document.getElementById('menu-screen').classList.add('hidden');
+            document.getElementById('album-screen').classList.remove('hidden');
+        }
+
+        function goBack() {
+            document.querySelectorAll('video').forEach(v => v.pause());
+            document.getElementById('album-screen').classList.add('hidden');
+            document.getElementById('menu-screen').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
