@@ -65,7 +65,7 @@
         .album-container {
             width: 100%;
             max-width: 900px;
-            padding: 58px 20px 80px;
+            padding: 58px 20px 88px;
             text-align: center;
         }
 
@@ -194,7 +194,7 @@
             transform: scale(0.96);
         }
 
-        /* ЭКРАН ПРИВЕТСТВЕННОГО РОЛИКА */
+        /* ЭКРАН ПРИВЕТСТВЕННОГО РОЛИКА И ПЛАВНЫЙ ПЕРЕХОД */
         .video-screen {
             position: fixed;
             inset: 0;
@@ -204,6 +204,19 @@
             justify-content: center;
             align-items: center;
             padding: 16px;
+            opacity: 1;
+            transform: scale(1);
+            filter: blur(0px);
+            transition: opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+                        filter 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .video-screen.fading-out {
+            opacity: 0;
+            transform: scale(1.08);
+            filter: blur(10px);
+            pointer-events: none;
         }
 
         .welcome-video {
@@ -212,6 +225,7 @@
             max-height: 90vh;
             border-radius: 16px;
             background: #000000;
+            box-shadow: 0 0 60px rgba(177, 18, 38, 0.25);
         }
 
         .skip-btn {
@@ -230,7 +244,7 @@
             text-transform: uppercase;
             cursor: pointer;
             backdrop-filter: blur(8px);
-            transition: background 0.2s ease, transform 0.2s ease;
+            transition: background 0.2s ease, transform 0.2s ease, opacity 0.4s ease;
         }
 
         .skip-btn:hover {
@@ -271,8 +285,17 @@
         .menu-overlay {
             width: 100%;
             max-width: 720px;
-            padding: 20px;
+            padding: 20px 20px 84px;
             text-align: center;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .menu-overlay.revealing {
+            opacity: 0;
+            transform: translateY(18px) scale(0.97);
         }
 
         .menu-grid {
@@ -478,44 +501,84 @@
             color: #f3e8ea;
         }
 
-        /* МИНИ-ПЛЕЕР В НИЖНЕМ ЛЕВОМ УГЛУ */
-        .mini-player {
+        /* ПАНЕЛЬ ПЛЕЕРА ВНИЗУ ЭКРАНА */
+        .bottom-player-bar {
             position: fixed;
-            left: 18px;
-            bottom: 18px;
+            left: 16px;
+            right: 16px;
+            bottom: 16px;
             z-index: 45;
             display: flex;
             align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .player-controls {
+            display: flex;
+            align-items: center;
             gap: 8px;
+            flex-shrink: 0;
         }
 
         .player-btn {
-            width: 44px;
-            height: 44px;
+            width: 42px;
+            height: 42px;
             border-radius: 50%;
             border: 1px solid rgba(214, 40, 57, 0.55);
-            background: rgba(12, 7, 9, 0.38);
+            background: rgba(12, 7, 9, 0.45);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
             color: #fff5f6;
-            font-size: 1rem;
+            font-size: 0.98rem;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), 0 0 14px rgba(177, 18, 38, 0.25);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), 0 0 14px rgba(177, 18, 38, 0.22);
             transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
         }
 
         .player-btn:hover {
             transform: scale(1.07);
-            background: rgba(34, 8, 12, 0.62);
+            background: rgba(34, 8, 12, 0.68);
             border-color: rgba(239, 68, 68, 0.85);
         }
 
-        .player-btn.playing {
+        .player-btn.playing,
+        .player-btn.muted {
             border-color: rgba(239, 68, 68, 0.9);
-            box-shadow: 0 0 18px rgba(214, 40, 57, 0.45);
+            box-shadow: 0 0 18px rgba(214, 40, 57, 0.42);
+        }
+
+        .now-playing-label {
+            max-width: 420px;
+            padding: 9px 16px;
+            border-radius: 999px;
+            border: 1px solid rgba(214, 40, 57, 0.35);
+            background: rgba(12, 7, 9, 0.42);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            color: #fff5f6;
+            font-size: 0.82rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+        }
+
+        @media (max-width: 600px) {
+            .bottom-player-bar {
+                flex-direction: column-reverse;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            .now-playing-label {
+                max-width: 100%;
+            }
         }
 
         /* ПОЛНОЭКРАННЫЙ ПРОСМОТР ФОТО */
@@ -578,8 +641,8 @@
 
     <!-- ЭКРАН 1.7: ПРИВЕТСТВЕННЫЙ РОЛИК И SKIP -->
     <div id="video-screen" class="video-screen hidden">
-        <button class="skip-btn" onclick="finishWelcomeVideo()">Skip ⏭</button>
-        <video id="welcome-video" class="welcome-video" playsinline controls onended="finishWelcomeVideo()"></video>
+        <button id="skip-welcome-btn" class="skip-btn" onclick="triggerWelcomeTransition()">Skip ⏭</button>
+        <video id="welcome-video" class="welcome-video" playsinline controls ontimeupdate="handleWelcomeTimeUpdate()" onended="triggerWelcomeTransition()"></video>
     </div>
 
     <!-- КНОПКА "ВИДЕО" ЗНАЧКОМ В ПРАВОМ ВЕРХНЕМ УГЛУ -->
@@ -609,10 +672,15 @@
         <div class="gallery" id="videos-grid"></div>
     </div>
 
-    <!-- МИНИ-ПЛЕЕР В НИЖНЕМ ЛЕВОМ УГЛУ -->
-    <div id="mini-player" class="mini-player hidden">
-        <button id="play-pause-btn" class="player-btn" aria-label="Воспроизвести" onclick="toggleAudio()">▶</button>
-        <button id="next-track-btn" class="player-btn hidden" aria-label="Следующий трек" onclick="nextAudio()">⏭</button>
+    <!-- ПАНЕЛЬ ПЛЕЕРА ВНИЗУ ЭКРАНА -->
+    <div id="bottom-player-bar" class="bottom-player-bar hidden">
+        <div class="player-controls">
+            <button id="prev-track-btn" class="player-btn hidden" title="Предыдущий трек" aria-label="Предыдущий трек" onclick="prevAudio()">⏮</button>
+            <button id="play-pause-btn" class="player-btn" title="Воспроизвести" aria-label="Воспроизвести" onclick="toggleAudio()">▶</button>
+            <button id="next-track-btn" class="player-btn hidden" title="Следующий трек" aria-label="Следующий трек" onclick="nextAudio()">⏭</button>
+            <button id="mute-btn" class="player-btn" title="Выключить звук" aria-label="Выключить звук" onclick="toggleMute()">🔊</button>
+        </div>
+        <div id="now-playing-label" class="now-playing-label">♪ Выбери трек в плеере</div>
     </div>
 
     <!-- ПОЛНОЭКРАННЫЙ ПРОСМОТР ФОТО -->
@@ -629,18 +697,30 @@
         const MAIN_BG_IMAGE = "media/bg_main.jpg";
 
         // ==========================================
-        // ЗВУКИ И ПЕСНИ ДЛЯ КНОПКИ В НИЖНЕМ ЛЕВОМ УГЛУ
+        // АУДИОФАЙЛЫ ДЛЯ ПЛЕЕРА
         // ==========================================
         const audioTracks = [
-            "media/track_1.mp3",
-            "media/track_2.mp3"
+            { title: "Deep Purple — Smoke On The Water", src: "media/Deep Purple - Smoke On The Water.mp3" },
+            { title: "Elvis — Can't Help Falling In Love", src: "media/Elvis - Can't Help Falling In Love.mp3" },
+            { title: "Marilyn Manson — Personal Jesus (Depeche Mode)", src: "media/Marilyn Manson - Personal Jesus (Depeche Mode).mp3" },
+            { title: "Marilyn Manson — Sweet Dreams (Are Made Of This)", src: "media/Marilyn Manson - Sweet Dreams (Are Made Of This) (Eurythmics).mp3" },
+            { title: "Metallica — Nothing Else Matters", src: "media/Metallica - Nothing Else Matters.mp3" },
+            { title: "Metallica — The Unforgiven", src: "media/Metallica - The Unforgiven.mp3" },
+            { title: "Nirvana — Come As You Are", src: "media/Nirvana - Come As You Are .mp3" },
+            { title: "Nirvana — Smells Like Teen Spirit", src: "media/Nirvana - Smells Like Teen Spirit .mp3" },
+            { title: "Queen — Bohemian Rhapsody", src: "media/Queen - Bohemian Rhapsody.mp3" },
+            { title: "Queen — Don't Stop Me Now", src: "media/Queen - Don't Stop Me Now.mp3" },
+            { title: "Red Hot Chili Peppers — By The Way", src: "media/Red Hot Chili Peppers - By The Way.mp3" },
+            { title: "Red Hot Chili Peppers — Californication", src: "media/Red Hot Chili Peppers - Californication.mp3" },
+            { title: "Red Hot Chili Peppers — Can't Stop", src: "media/Red Hot Chili Peppers - Can't Stop.mp3" }
         ];
 
         // ==========================================
         // ВИДЕОРОЛИКИ ДЛЯ КНОПКИ В ПРАВОМ ВЕРХНЕМ УГЛУ
         // ==========================================
         const videoClips = [
-            { src: "media/welcome_video.mp4", text: "Приветственный ролик ✨" }
+            { src: "media/video_1.mp4", text: "Видео 1 🩸" },
+            { src: "media/video_2.mp4", text: "Видео 2 🔪" }
         ];
 
         // ==========================================
@@ -679,9 +759,13 @@
         let currentPin = "";
         let currentTrackIndex = 0;
         let isPlaying = false;
+        let isMuted = false;
+        let isTransitioningWelcome = false;
+        let fadeIntervalId = null;
 
         document.documentElement.style.setProperty("--main-bg-image", `url("${MAIN_BG_IMAGE}")`);
         document.getElementById("intro-banner").src = INTRO_IMAGE_SRC;
+        updatePlayerUI();
 
         function pressNum(num) {
             if (currentPin.length < 4) {
@@ -725,21 +809,100 @@
         }
 
         function startWelcomeVideo() {
+            if (fadeIntervalId) {
+                clearInterval(fadeIntervalId);
+                fadeIntervalId = null;
+            }
+            isTransitioningWelcome = false;
+
             document.getElementById('blackout-screen').classList.add('hidden');
-            document.getElementById('video-screen').classList.remove('hidden');
+            const videoScreen = document.getElementById('video-screen');
+            videoScreen.classList.remove('hidden', 'fading-out');
+
             const videoEl = document.getElementById('welcome-video');
+            videoEl.volume = 1;
             videoEl.src = WELCOME_VIDEO_SRC;
             videoEl.play().catch(() => {});
+        }
+
+        function fadeWelcomeAudio(durationMs = 1100, onComplete) {
+            const videoEl = document.getElementById('welcome-video');
+            if (fadeIntervalId) {
+                clearInterval(fadeIntervalId);
+                fadeIntervalId = null;
+            }
+
+            const startVolume = typeof videoEl.volume === 'number' ? videoEl.volume : 1;
+            if (startVolume <= 0.01 || videoEl.muted) {
+                videoEl.volume = 0;
+                if (onComplete) onComplete();
+                return;
+            }
+
+            const stepTime = 45;
+            const steps = Math.max(1, Math.round(durationMs / stepTime));
+            let currentStep = 0;
+
+            fadeIntervalId = setInterval(() => {
+                currentStep++;
+                const progress = Math.min(1, currentStep / steps);
+                const eased = 1 - Math.pow(progress, 2);
+                videoEl.volume = Math.max(0, startVolume * eased);
+
+                if (progress >= 1) {
+                    clearInterval(fadeIntervalId);
+                    fadeIntervalId = null;
+                    videoEl.volume = 0;
+                    if (onComplete) onComplete();
+                }
+            }, stepTime);
+        }
+
+        function handleWelcomeTimeUpdate() {
+            if (isTransitioningWelcome) return;
+            const videoEl = document.getElementById('welcome-video');
+            if (!videoEl.duration || Number.isNaN(videoEl.duration)) return;
+            const remaining = videoEl.duration - videoEl.currentTime;
+            if (remaining <= 1.2) {
+                triggerWelcomeTransition();
+            }
+        }
+
+        function triggerWelcomeTransition() {
+            if (isTransitioningWelcome) return;
+            isTransitioningWelcome = true;
+
+            const videoScreen = document.getElementById('video-screen');
+            const videoEl = document.getElementById('welcome-video');
+
+            videoScreen.classList.add('fading-out');
+            fadeWelcomeAudio(1100, () => {
+                videoEl.pause();
+                finishWelcomeVideo();
+            });
         }
 
         function finishWelcomeVideo() {
             const videoEl = document.getElementById('welcome-video');
             videoEl.pause();
+            videoEl.volume = 1;
+
             document.getElementById('video-screen').classList.add('hidden');
             document.body.classList.add('main-theme');
-            document.getElementById('menu-screen').classList.remove('hidden');
+
+            const menuScreen = document.getElementById('menu-screen');
+            menuScreen.classList.add('revealing');
+            menuScreen.classList.remove('hidden');
+
             document.getElementById('top-video-btn').classList.remove('hidden');
-            document.getElementById('mini-player').classList.remove('hidden');
+            document.getElementById('bottom-player-bar').classList.remove('hidden');
+
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    menuScreen.classList.remove('revealing');
+                });
+            });
+
             confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
         }
 
@@ -817,26 +980,64 @@
             }
         });
 
+        function getTrackTitle(track) {
+            if (!track) return "♪ Нет треков";
+            if (typeof track === 'string') {
+                return track.split('/').pop().replace(/\.mp3$/i, '').trim();
+            }
+            return track.title || track.src.split('/').pop().replace(/\.mp3$/i, '').trim();
+        }
+
+        function getTrackSrc(track) {
+            return typeof track === 'string' ? track : track.src;
+        }
+
         function loadTrack(index) {
             if (!audioTracks.length) return;
             currentTrackIndex = ((index % audioTracks.length) + audioTracks.length) % audioTracks.length;
             const audioEl = document.getElementById('bg-audio');
-            audioEl.src = audioTracks[currentTrackIndex];
+            audioEl.src = getTrackSrc(audioTracks[currentTrackIndex]);
+            audioEl.muted = isMuted;
+            updatePlayerUI();
         }
 
         function updatePlayerUI() {
             const playBtn = document.getElementById('play-pause-btn');
             const nextBtn = document.getElementById('next-track-btn');
+            const prevBtn = document.getElementById('prev-track-btn');
+            const muteBtn = document.getElementById('mute-btn');
+            const labelEl = document.getElementById('now-playing-label');
+
+            const currentTitle = getTrackTitle(audioTracks[currentTrackIndex]);
+
             if (isPlaying) {
                 playBtn.innerText = "⏸";
                 playBtn.setAttribute("aria-label", "Пауза");
+                playBtn.setAttribute("title", "Пауза");
                 playBtn.classList.add("playing");
                 nextBtn.classList.remove("hidden");
+                prevBtn.classList.remove("hidden");
+                labelEl.innerText = `♪ ${currentTitle}`;
             } else {
                 playBtn.innerText = "▶";
                 playBtn.setAttribute("aria-label", "Воспроизвести");
+                playBtn.setAttribute("title", "Воспроизвести");
                 playBtn.classList.remove("playing");
                 nextBtn.classList.add("hidden");
+                prevBtn.classList.add("hidden");
+                labelEl.innerText = audioTracks.length ? `⏸ ${currentTitle}` : "♪ Нет треков";
+            }
+
+            if (isMuted) {
+                muteBtn.innerText = "🔇";
+                muteBtn.setAttribute("aria-label", "Включить звук");
+                muteBtn.setAttribute("title", "Включить звук");
+                muteBtn.classList.add("muted");
+            } else {
+                muteBtn.innerText = "🔊";
+                muteBtn.setAttribute("aria-label", "Выключить звук");
+                muteBtn.setAttribute("title", "Выключить звук");
+                muteBtn.classList.remove("muted");
             }
         }
 
@@ -847,6 +1048,7 @@
                 if (!audioEl.src) {
                     loadTrack(currentTrackIndex);
                 }
+                audioEl.muted = isMuted;
                 audioEl.play().then(() => {
                     isPlaying = true;
                     updatePlayerUI();
@@ -869,6 +1071,26 @@
                 isPlaying = false;
                 updatePlayerUI();
             });
+        }
+
+        function prevAudio() {
+            if (!audioTracks.length) return;
+            loadTrack(currentTrackIndex - 1);
+            const audioEl = document.getElementById('bg-audio');
+            audioEl.play().then(() => {
+                isPlaying = true;
+                updatePlayerUI();
+            }).catch(() => {
+                isPlaying = false;
+                updatePlayerUI();
+            });
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            const audioEl = document.getElementById('bg-audio');
+            audioEl.muted = isMuted;
+            updatePlayerUI();
         }
     </script>
 </body>
