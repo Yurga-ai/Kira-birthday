@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>С Днём Рождения, Кира! 🩸</title>
+    <title>Happy Birthday, Kira! 🩸</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <style>
@@ -527,7 +527,7 @@
             z-index: 45;
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             pointer-events: none;
         }
 
@@ -567,6 +567,15 @@
         .player-btn.muted {
             border-color: rgba(239, 68, 68, 0.9);
             box-shadow: 0 0 18px rgba(214, 40, 57, 0.42);
+        }
+
+        .idle-radio-hint {
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            color: #ff3b4e;
+            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.95);
+            white-space: nowrap;
         }
 
         /* БЕГУЩАЯ ТОНКАЯ СТРОКА НАЗВАНИЯ ТРЕКА БЕЗ РАМКИ СПРАВА ОТ КНОПОК */
@@ -694,6 +703,7 @@
     <div id="bottom-player-bar" class="bottom-player-bar hidden">
         <div class="player-controls">
             <button id="play-btn" class="player-btn" title="Плей" aria-label="Плей" onclick="startAudio()">▶</button>
+            <span id="idle-radio-hint" class="idle-radio-hint">Включай радио Майами</span>
             <button id="prev-track-btn" class="player-btn hidden" title="Назад" aria-label="Назад" onclick="prevAudio()">⏮</button>
             <button id="stop-track-btn" class="player-btn hidden" title="Стоп" aria-label="Стоп" onclick="stopAudio()">⏹</button>
             <button id="next-track-btn" class="player-btn hidden" title="Вперёд" aria-label="Вперёд" onclick="nextAudio()">⏭</button>
@@ -816,6 +826,7 @@
         let isMuted = false;
         let isTransitioningWelcome = false;
         let fadeIntervalId = null;
+        let bgAudioFadeIntervalId = null;
 
         document.documentElement.style.setProperty("--main-bg-image", `url("${MAIN_BG_IMAGE}")`);
         document.getElementById("intro-banner").src = INTRO_IMAGE_SRC;
@@ -997,16 +1008,58 @@
             videoClips.forEach(clip => {
                 const card = document.createElement('div');
                 card.className = 'card video-card';
-                card.innerHTML = `
-                    <video src="${clip.src}" controls playsinline preload="metadata"></video>
-                    <div class="caption">${clip.text}</div>
-                `;
+                const videoNode = document.createElement('video');
+                videoNode.src = clip.src;
+                videoNode.controls = true;
+                videoNode.playsInline = true;
+                videoNode.preload = "metadata";
+                videoNode.addEventListener("play", () => {
+                    fadeOutBackgroundMusicForVideo(900);
+                });
+
+                const captionNode = document.createElement('div');
+                captionNode.className = 'caption';
+                captionNode.innerText = clip.text;
+
+                card.appendChild(videoNode);
+                card.appendChild(captionNode);
                 grid.appendChild(card);
             });
 
             document.getElementById('menu-screen').classList.add('hidden');
             document.getElementById('album-screen').classList.add('hidden');
             document.getElementById('videos-screen').classList.remove('hidden');
+        }
+
+        function fadeOutBackgroundMusicForVideo(durationMs = 900) {
+            const audioEl = document.getElementById('bg-audio');
+            if (!isPlaying || audioEl.paused) return;
+
+            if (bgAudioFadeIntervalId) {
+                clearInterval(bgAudioFadeIntervalId);
+                bgAudioFadeIntervalId = null;
+            }
+
+            const startVolume = typeof audioEl.volume === 'number' ? audioEl.volume : 1;
+            const stepTime = 45;
+            const steps = Math.max(1, Math.round(durationMs / stepTime));
+            let currentStep = 0;
+
+            bgAudioFadeIntervalId = setInterval(() => {
+                currentStep++;
+                const progress = Math.min(1, currentStep / steps);
+                const eased = 1 - Math.pow(progress, 2);
+                audioEl.volume = Math.max(0, startVolume * eased);
+
+                if (progress >= 1) {
+                    clearInterval(bgAudioFadeIntervalId);
+                    bgAudioFadeIntervalId = null;
+                    audioEl.pause();
+                    audioEl.volume = startVolume || 1;
+                    isPlaying = false;
+                    updatePlayerUI();
+                }
+            }, stepTime);
         }
 
         function goBack() {
@@ -1064,6 +1117,7 @@
 
         function updatePlayerUI() {
             const playBtn = document.getElementById('play-btn');
+            const idleHint = document.getElementById('idle-radio-hint');
             const prevBtn = document.getElementById('prev-track-btn');
             const stopBtn = document.getElementById('stop-track-btn');
             const nextBtn = document.getElementById('next-track-btn');
@@ -1075,6 +1129,7 @@
 
             if (isPlaying) {
                 playBtn.classList.add("hidden");
+                idleHint.classList.add("hidden");
                 prevBtn.classList.remove("hidden");
                 stopBtn.classList.remove("hidden");
                 stopBtn.classList.add("playing");
@@ -1089,6 +1144,7 @@
                 }
             } else {
                 playBtn.classList.remove("hidden");
+                idleHint.classList.remove("hidden");
                 prevBtn.classList.add("hidden");
                 stopBtn.classList.add("hidden");
                 stopBtn.classList.remove("playing");
@@ -1113,10 +1169,15 @@
 
         function startAudio() {
             if (!audioTracks.length) return;
+            if (bgAudioFadeIntervalId) {
+                clearInterval(bgAudioFadeIntervalId);
+                bgAudioFadeIntervalId = null;
+            }
             const audioEl = document.getElementById('bg-audio');
             if (!audioEl.src) {
                 loadTrack(currentTrackIndex);
             }
+            audioEl.volume = 1;
             audioEl.muted = isMuted;
             audioEl.play().then(() => {
                 isPlaying = true;
@@ -1125,17 +1186,27 @@
         }
 
         function stopAudio() {
+            if (bgAudioFadeIntervalId) {
+                clearInterval(bgAudioFadeIntervalId);
+                bgAudioFadeIntervalId = null;
+            }
             const audioEl = document.getElementById('bg-audio');
             audioEl.pause();
             audioEl.currentTime = 0;
+            audioEl.volume = 1;
             isPlaying = false;
             updatePlayerUI();
         }
 
         function nextAudio() {
             if (!audioTracks.length) return;
+            if (bgAudioFadeIntervalId) {
+                clearInterval(bgAudioFadeIntervalId);
+                bgAudioFadeIntervalId = null;
+            }
             loadTrack(currentTrackIndex + 1);
             const audioEl = document.getElementById('bg-audio');
+            audioEl.volume = 1;
             audioEl.play().then(() => {
                 isPlaying = true;
                 updatePlayerUI();
@@ -1147,8 +1218,13 @@
 
         function prevAudio() {
             if (!audioTracks.length) return;
+            if (bgAudioFadeIntervalId) {
+                clearInterval(bgAudioFadeIntervalId);
+                bgAudioFadeIntervalId = null;
+            }
             loadTrack(currentTrackIndex - 1);
             const audioEl = document.getElementById('bg-audio');
+            audioEl.volume = 1;
             audioEl.play().then(() => {
                 isPlaying = true;
                 updatePlayerUI();
