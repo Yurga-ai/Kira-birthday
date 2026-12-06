@@ -462,6 +462,13 @@
             gap: 20px;
         }
 
+        .videos-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 22px;
+            align-items: start;
+        }
+
         .card {
             background: rgba(14, 9, 11, 0.62);
             backdrop-filter: blur(10px);
@@ -494,6 +501,16 @@
             background: #000000;
         }
 
+        /* ПОЛНОРАЗМЕРНОЕ ОТОБРАЖЕНИЕ ВИДЕО БЕЗ ОБРЕЗАНИЯ (ВЕРТИКАЛЬНЫХ И ГОРИЗОНТАЛЬНЫХ) */
+        .video-card video {
+            width: 100%;
+            height: auto;
+            max-height: 75vh;
+            object-fit: contain;
+            display: block;
+            background: #000000;
+        }
+
         .caption {
             padding: 15px;
             font-size: 0.95rem;
@@ -510,27 +527,28 @@
             z-index: 45;
             display: flex;
             align-items: center;
-            justify-content: space-between;
             gap: 12px;
+            pointer-events: none;
         }
 
         .player-controls {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 7px;
             flex-shrink: 0;
+            pointer-events: auto;
         }
 
         .player-btn {
-            width: 42px;
-            height: 42px;
+            width: 40px;
+            height: 40px;
             border-radius: 50%;
             border: 1px solid rgba(214, 40, 57, 0.55);
             background: rgba(12, 7, 9, 0.45);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
             color: #fff5f6;
-            font-size: 0.98rem;
+            font-size: 0.92rem;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -551,33 +569,33 @@
             box-shadow: 0 0 18px rgba(214, 40, 57, 0.42);
         }
 
-        .now-playing-label {
-            max-width: 420px;
-            padding: 9px 16px;
-            border-radius: 999px;
-            border: 1px solid rgba(214, 40, 57, 0.35);
-            background: rgba(12, 7, 9, 0.42);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            color: #fff5f6;
-            font-size: 0.82rem;
-            font-weight: 600;
-            letter-spacing: 0.02em;
-            white-space: nowrap;
+        /* БЕГУЩАЯ ТОНКАЯ СТРОКА НАЗВАНИЯ ТРЕКА БЕЗ РАМКИ СПРАВА ОТ КНОПОК */
+        .ticker-wrap {
+            flex: 1;
+            min-width: 0;
             overflow: hidden;
-            text-overflow: ellipsis;
-            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+            white-space: nowrap;
+            mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+            -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
         }
 
-        @media (max-width: 600px) {
-            .bottom-player-bar {
-                flex-direction: column-reverse;
-                align-items: flex-start;
-                gap: 8px;
+        .ticker-track {
+            display: inline-block;
+            padding-left: 100%;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            color: rgba(255, 245, 246, 0.92);
+            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.95);
+            animation: trackTicker 14s linear infinite;
+        }
+
+        @keyframes trackTicker {
+            0% {
+                transform: translateX(0);
             }
-            .now-playing-label {
-                max-width: 100%;
+            100% {
+                transform: translateX(-100%);
             }
         }
 
@@ -669,18 +687,21 @@
     <div id="videos-screen" class="album-container hidden">
         <button class="corner-back-btn" aria-label="Назад" onclick="goBack()">←</button>
         <h2 class="album-title">🎬 Видео</h2>
-        <div class="gallery" id="videos-grid"></div>
+        <div class="videos-gallery" id="videos-grid"></div>
     </div>
 
     <!-- ПАНЕЛЬ ПЛЕЕРА ВНИЗУ ЭКРАНА -->
     <div id="bottom-player-bar" class="bottom-player-bar hidden">
         <div class="player-controls">
-            <button id="prev-track-btn" class="player-btn hidden" title="Предыдущий трек" aria-label="Предыдущий трек" onclick="prevAudio()">⏮</button>
-            <button id="play-pause-btn" class="player-btn" title="Воспроизвести" aria-label="Воспроизвести" onclick="toggleAudio()">▶</button>
-            <button id="next-track-btn" class="player-btn hidden" title="Следующий трек" aria-label="Следующий трек" onclick="nextAudio()">⏭</button>
-            <button id="mute-btn" class="player-btn" title="Выключить звук" aria-label="Выключить звук" onclick="toggleMute()">🔊</button>
+            <button id="play-btn" class="player-btn" title="Плей" aria-label="Плей" onclick="startAudio()">▶</button>
+            <button id="prev-track-btn" class="player-btn hidden" title="Назад" aria-label="Назад" onclick="prevAudio()">⏮</button>
+            <button id="stop-track-btn" class="player-btn hidden" title="Стоп" aria-label="Стоп" onclick="stopAudio()">⏹</button>
+            <button id="next-track-btn" class="player-btn hidden" title="Вперёд" aria-label="Вперёд" onclick="nextAudio()">⏭</button>
+            <button id="mute-btn" class="player-btn hidden" title="Выключить звук" aria-label="Выключить звук" onclick="toggleMute()">🔊</button>
         </div>
-        <div id="now-playing-label" class="now-playing-label">♪ Выбери трек в плеере</div>
+        <div id="ticker-wrap" class="ticker-wrap hidden">
+            <span id="now-playing-label" class="ticker-track"></span>
+        </div>
     </div>
 
     <!-- ПОЛНОЭКРАННЫЙ ПРОСМОТР ФОТО -->
@@ -942,9 +963,9 @@
 
             videoClips.forEach(clip => {
                 const card = document.createElement('div');
-                card.className = 'card';
+                card.className = 'card video-card';
                 card.innerHTML = `
-                    <video src="${clip.src}" controls playsinline></video>
+                    <video src="${clip.src}" controls playsinline preload="metadata"></video>
                     <div class="caption">${clip.text}</div>
                 `;
                 grid.appendChild(card);
@@ -981,7 +1002,7 @@
         });
 
         function getTrackTitle(track) {
-            if (!track) return "♪ Нет треков";
+            if (!track) return "";
             if (typeof track === 'string') {
                 return track.split('/').pop().replace(/\.mp3$/i, '').trim();
             }
@@ -1001,31 +1022,47 @@
             updatePlayerUI();
         }
 
+        function restartTickerAnimation() {
+            const labelEl = document.getElementById('now-playing-label');
+            labelEl.style.animation = 'none';
+            void labelEl.offsetWidth;
+            labelEl.style.animation = 'trackTicker 14s linear infinite';
+        }
+
         function updatePlayerUI() {
-            const playBtn = document.getElementById('play-pause-btn');
-            const nextBtn = document.getElementById('next-track-btn');
+            const playBtn = document.getElementById('play-btn');
             const prevBtn = document.getElementById('prev-track-btn');
+            const stopBtn = document.getElementById('stop-track-btn');
+            const nextBtn = document.getElementById('next-track-btn');
             const muteBtn = document.getElementById('mute-btn');
+            const tickerWrap = document.getElementById('ticker-wrap');
             const labelEl = document.getElementById('now-playing-label');
 
             const currentTitle = getTrackTitle(audioTracks[currentTrackIndex]);
 
             if (isPlaying) {
-                playBtn.innerText = "⏸";
-                playBtn.setAttribute("aria-label", "Пауза");
-                playBtn.setAttribute("title", "Пауза");
-                playBtn.classList.add("playing");
-                nextBtn.classList.remove("hidden");
+                playBtn.classList.add("hidden");
                 prevBtn.classList.remove("hidden");
-                labelEl.innerText = `♪ ${currentTitle}`;
+                stopBtn.classList.remove("hidden");
+                stopBtn.classList.add("playing");
+                nextBtn.classList.remove("hidden");
+                muteBtn.classList.remove("hidden");
+                tickerWrap.classList.remove("hidden");
+
+                const nextText = `♪ ${currentTitle}`;
+                if (labelEl.innerText !== nextText) {
+                    labelEl.innerText = nextText;
+                    restartTickerAnimation();
+                }
             } else {
-                playBtn.innerText = "▶";
-                playBtn.setAttribute("aria-label", "Воспроизвести");
-                playBtn.setAttribute("title", "Воспроизвести");
-                playBtn.classList.remove("playing");
-                nextBtn.classList.add("hidden");
+                playBtn.classList.remove("hidden");
                 prevBtn.classList.add("hidden");
-                labelEl.innerText = audioTracks.length ? `⏸ ${currentTitle}` : "♪ Нет треков";
+                stopBtn.classList.add("hidden");
+                stopBtn.classList.remove("playing");
+                nextBtn.classList.add("hidden");
+                muteBtn.classList.add("hidden");
+                tickerWrap.classList.add("hidden");
+                labelEl.innerText = "";
             }
 
             if (isMuted) {
@@ -1041,23 +1078,25 @@
             }
         }
 
-        function toggleAudio() {
+        function startAudio() {
             if (!audioTracks.length) return;
             const audioEl = document.getElementById('bg-audio');
-            if (!isPlaying) {
-                if (!audioEl.src) {
-                    loadTrack(currentTrackIndex);
-                }
-                audioEl.muted = isMuted;
-                audioEl.play().then(() => {
-                    isPlaying = true;
-                    updatePlayerUI();
-                }).catch(() => {});
-            } else {
-                audioEl.pause();
-                isPlaying = false;
-                updatePlayerUI();
+            if (!audioEl.src) {
+                loadTrack(currentTrackIndex);
             }
+            audioEl.muted = isMuted;
+            audioEl.play().then(() => {
+                isPlaying = true;
+                updatePlayerUI();
+            }).catch(() => {});
+        }
+
+        function stopAudio() {
+            const audioEl = document.getElementById('bg-audio');
+            audioEl.pause();
+            audioEl.currentTime = 0;
+            isPlaying = false;
+            updatePlayerUI();
         }
 
         function nextAudio() {
